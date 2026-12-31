@@ -1,0 +1,11 @@
+# Rust build artifacts
+/target/
+
+# Local test manifest (from `cargo run -- init`)
+/sosei.toml
+
+# Neovim & macOS files
+*.swp
+*.swo
+*~
+.DS_Store
