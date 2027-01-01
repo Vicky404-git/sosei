@@ -1,0 +1,59 @@
+use crate::manifest::Manifest;
+use std::env;
+use std::fs;
+use std::io;
+use std::path::PathBuf;
+use std::process::Command;
+
+pub fn run() -> io::Result<()> {
+    let manifest = Manifest::load()?;
+    let workspace = expand_tilde(&manifest.workspace_dir);
+
+    fs::create_dir_all(&workspace)?;
+    println!(
+        "Syncing {} repos into {}...\n",
+        manifest.repos.len(),
+        workspace.display()
+    );
+
+    for repo in &manifest.repos {
+        let target = workspace.join(&repo.name);
+
+        if target.join(".git").exists() {
+            println!("[pull]  {}", repo.name);
+            let status = Command::new("git")
+                .arg("-C")
+                .arg(&target)
+                .arg("pull")
+                .status()?;
+
+            if !status.success() {
+                eprintln!("  warning: failed to pull {}", repo.name);
+            }
+        } else {
+            println!("[clone] {} -> {}", repo.name, target.display());
+            let status = Command::new("git")
+                .arg("clone")
+                .arg(&repo.url)
+                .arg(&target)
+                .status()?;
+
+            if !status.success() {
+                eprintln!("  warning: failed to clone {}", repo.name);
+            }
+        }
+    }
+
+    println!("\nSync complete.");
+    Ok(())
+}
+
+/// `std::fs` does not expand `~` (that is a shell feature), so we resolve it manually.
+fn expand_tilde(raw: &str) -> PathBuf {
+    if let Some(rest) = raw.strip_prefix("~/") {
+        if let Ok(home) = env::var("HOME").or_else(|_| env::var("USERPROFILE")) {
+            return PathBuf::from(home).join(rest);
+        }
+    }
+    PathBuf::from(raw)
+}

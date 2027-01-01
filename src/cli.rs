@@ -1,4 +1,5 @@
 use crate::manifest;
+use crate::sync; 
 use std::env;
 use std::io;
 use std::process;
@@ -16,7 +17,7 @@ pub fn run() -> io::Result<()> {
 
     match command {
         "init" => manifest::init()?,
-        "sync" => println!("TODO: clone/pull repos from sosei.toml"),
+        "sync" => sync::run()?,
         "temp" => println!("TODO: spin up isolated temp session and wipe on exit"),
         "list" => manifest::list()?,
         "add" => println!("TODO: Add a repository"),
