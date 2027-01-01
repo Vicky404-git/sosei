@@ -20,8 +20,8 @@ pub fn run() -> io::Result<()> {
         "sync" => sync::run()?,
         "temp" => println!("TODO: spin up isolated temp session and wipe on exit"),
         "list" => manifest::list()?,
-        "add" => println!("TODO: Add a repository"),
-        "remove" => println!("TODO: Remove a repository"),
+        "add" => manifest::add(args.get(2).map(String::as_str))?,
+        "remove" => manifest::remove(args.get(2).map(String::as_str))?,
         "help" | "--help" | "-h" => print_help(),
         unknown => {
             eprintln!("Unknown command: '{unknown}'");
