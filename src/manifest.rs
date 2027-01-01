@@ -1,6 +1,7 @@
 use std::fs;
 use std::io;
-use std::path::Path;
+use std::path::PathBuf;
+use std::env;
 
 const DEFAULT_MANIFEST: &str = r#"# Sosei Workspace Manifest
 workspace_dir = "~/SoseiWorkspace"
@@ -15,6 +16,31 @@ name = "NNN"
 url = "https://github.com/Vicky404-git/NNN.git"
 "#;
 
+pub fn manifest_path() -> PathBuf {
+    let local = PathBuf::from("sosei.toml");
+    if local.exists() {
+        return local;
+    }
+
+    if let Ok(exe) = env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let beside_exe = dir.join("sosei.toml");
+            if beside_exe.exists() {
+                return beside_exe;
+            }
+        }
+    }
+
+    if let Ok(home) = env::var("HOME").or_else(|_| env::var("USERPROFILE")) {
+        return PathBuf::from(home)
+            .join(".config")
+            .join("sosei")
+            .join("sosei.toml");
+    }
+
+    local
+}
+
 pub struct Repo {
     pub name: String,
     pub url: String,
@@ -28,7 +54,7 @@ pub struct Manifest {
 
 impl Manifest {
     pub fn load() -> io::Result<Self> {
-        let path = Path::new("sosei.toml");
+        let path = manifest_path();
         if !path.exists() {
             return Err(io::Error::new(
                 io::ErrorKind::NotFound,
@@ -98,20 +124,32 @@ impl Manifest {
             ));
         }
 
-        fs::write("sosei.toml", out)
+        let path = manifest_path();
+        if let Some(parent) = path.parent(){
+            if !parent.as_os_str().is_empty(){
+                fs::create_dir_all(parent)?;
+            }
+        }
+        fs::write(path, out)
     }
 }
 
 pub fn init() -> io::Result<()> {
-    let manifest_path = Path::new("sosei.toml");
+    let path = manifest_path();
 
-    if manifest_path.exists() {
-        println!("sosei.toml already exists in this directory.");
+    if path.exists() {
+        println!("Manifest already exists at {}", path.display());
         return Ok(());
     }
 
-    fs::write(manifest_path, DEFAULT_MANIFEST)?;
-    println!("Created sosei.toml — edit it to list your GitHub repos.");
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent)?;
+        }
+    }
+
+    fs::write(&path, DEFAULT_MANIFEST)?;
+    println!("Created {} — edit it to list your GitHub repos.", path.display());
     Ok(())
 }
 

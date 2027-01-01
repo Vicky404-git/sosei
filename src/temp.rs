@@ -3,7 +3,6 @@ use crate::sync;
 use std::env;
 use std::fs;
 use std::io;
-use std::path::{Path, PathBuf};
 use std::process::{self, Command};
 
 /// RAII guard: deletes the temporary directory automatically when dropped.
@@ -45,8 +44,7 @@ pub fn run() -> io::Result<()> {
     let isolated_gitconfig = session.root.join(".gitconfig");
     fs::write(&isolated_gitconfig, "")?;
 
-    // If sosei.toml is present (e.g., on your pendrive), clone your repos into the sandbox
-    if Path::new("sosei.toml").exists() {
+    if crate::manifest::manifest_path().exists() {
         let manifest = Manifest::load()?;
         sync::sync_into(&manifest, &workspace)?;
     }
