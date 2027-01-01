@@ -39,10 +39,11 @@ fn sosei(work_dir: &Path) -> Command {
 fn init_add_list_remove_workflow() {
     let dir = TestDir::new("crud");
 
-    // 1. init
+    // 1. init creates ~/.config/sosei/sosei.toml when no local manifest exists
     let out = sosei(&dir.0).arg("init").output().unwrap();
     assert!(out.status.success());
-    assert!(dir.0.join("sosei.toml").exists());
+    let global_manifest = dir.0.join(".config").join("sosei").join("sosei.toml");
+    assert!(global_manifest.exists());
 
     // 2. add (shorthand with .git, bare name, owner/repo)
     assert!(sosei(&dir.0).args(["add", "SOZO.git"]).status().unwrap().success());
