@@ -3,8 +3,8 @@ use crate::sync;
 use std::env;
 use std::fs;
 use std::io;
+use std::path::PathBuf;
 use std::process::{self, Command};
-
 /// RAII guard: deletes the temporary directory automatically when dropped.
 struct TempSession {
     root: PathBuf,

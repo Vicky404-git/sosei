@@ -254,3 +254,44 @@ pub fn remove(target: Option<&str>) -> io::Result<()> {
     println!("Removed '{name}' from sosei.toml.");
     manifest.save()
 }
+
+
+
+
+
+
+
+
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_shorthand_with_default_user() {
+        let (name, url) = resolve_repo("SOZO.git", Some("Vicky404-git")).unwrap();
+        assert_eq!(name, "SOZO");
+        assert_eq!(url, "https://github.com/Vicky404-git/SOZO.git");
+
+        let (name2, url2) = resolve_repo("Clanka", Some("Vicky404-git")).unwrap();
+        assert_eq!(name2, "Clanka");
+        assert_eq!(url2, "https://github.com/Vicky404-git/Clanka.git");
+    }
+
+    #[test]
+    fn resolves_owner_repo_and_full_url() {
+        let (name, url) = resolve_repo("rust-lang/rustlings", None).unwrap();
+        assert_eq!(name, "rustlings");
+        assert_eq!(url, "https://github.com/rust-lang/rustlings.git");
+
+        let (name2, url2) = resolve_repo("https://github.com/torvalds/linux.git", None).unwrap();
+        assert_eq!(name2, "linux");
+        assert_eq!(url2, "https://github.com/torvalds/linux.git");
+    }
+
+    #[test]
+    fn errors_when_github_user_missing_for_bare_repo() {
+        assert!(resolve_repo("SOZO", None).is_err());
+    }
+}

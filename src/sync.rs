@@ -59,3 +59,17 @@ fn expand_tilde(raw: &str) -> PathBuf {
     }
     PathBuf::from(raw)
 }
+
+
+
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keeps_non_tilde_paths_unchanged() {
+        assert_eq!(expand_tilde("/tmp/demo"), PathBuf::from("/tmp/demo"));
+    }
+}
