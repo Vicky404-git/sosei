@@ -2,14 +2,17 @@ use crate::manifest::Manifest;
 use std::env;
 use std::fs;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 pub fn run() -> io::Result<()> {
     let manifest = Manifest::load()?;
     let workspace = expand_tilde(&manifest.workspace_dir);
+    sync_into(&manifest, &workspace)
+}
 
-    fs::create_dir_all(&workspace)?;
+pub fn sync_into(manifest: &Manifest, workspace: &Path) -> io::Result<()> {
+    fs::create_dir_all(workspace)?;
     println!(
         "Syncing {} repos into {}...\n",
         manifest.repos.len(),
@@ -48,7 +51,6 @@ pub fn run() -> io::Result<()> {
     Ok(())
 }
 
-/// `std::fs` does not expand `~` (that is a shell feature), so we resolve it manually.
 fn expand_tilde(raw: &str) -> PathBuf {
     if let Some(rest) = raw.strip_prefix("~/") {
         if let Ok(home) = env::var("HOME").or_else(|_| env::var("USERPROFILE")) {

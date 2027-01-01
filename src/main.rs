@@ -1,6 +1,8 @@
 mod cli;
 mod manifest;
 mod sync;
+mod temp;
+
 use std::process;
 
 fn main() {

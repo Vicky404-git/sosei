@@ -1,5 +1,6 @@
 use crate::manifest;
 use crate::sync; 
+use crate::temp;
 use std::env;
 use std::io;
 use std::process;
@@ -18,7 +19,7 @@ pub fn run() -> io::Result<()> {
     match command {
         "init" => manifest::init()?,
         "sync" => sync::run()?,
-        "temp" => println!("TODO: spin up isolated temp session and wipe on exit"),
+        "temp" => temp::run()?, 
         "list" => manifest::list()?,
         "add" => manifest::add(args.get(2).map(String::as_str))?,
         "remove" => manifest::remove(args.get(2).map(String::as_str))?,
