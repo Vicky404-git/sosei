@@ -18,7 +18,7 @@ pub fn run() -> io::Result<()> {
         "init" => manifest::init()?,
         "sync" => println!("TODO: clone/pull repos from sosei.toml"),
         "temp" => println!("TODO: spin up isolated temp session and wipe on exit"),
-        "list" => println!("TODO: List managed repositories"),
+        "list" => manifest::list()?,
         "add" => println!("TODO: Add a repository"),
         "remove" => println!("TODO: Remove a repository"),
         "help" | "--help" | "-h" => print_help(),
